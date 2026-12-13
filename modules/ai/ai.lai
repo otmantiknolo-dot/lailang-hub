@@ -1,0 +1,442 @@
+# libs/ai.lai — Maktabat Daka2 l-Istina3i Pro v6.0 (Deep Learning + ML + NLP + MiniRAG + LLM)
+mn hisab jib jadr
+
+# 1. Vector & Tensor Operations (C++20 Accelerated)
+dir dot_product(v1, v2):
+    n = tol(v1)
+    ila tol(v2) < n:
+        n = tol(v2)
+    s = 0
+    kol i f hata(n):
+        s += v1[i] * v2[i]
+    rd s
+
+dir cosine_similarity(v1, v2):
+    dp = dot_product(v1, v2)
+    n1 = jadr(dot_product(v1, v1))
+    n2 = jadr(dot_product(v2, v2))
+    ila n1 == 0 aw n2 == 0:
+        rd 0
+    rd dp / (n1 * n2)
+
+dir softmax(vec):
+    rd ai_softmax(vec)
+
+dir matmul(matA, matB):
+    rd ai_matmul(matA, matB)
+
+dir argmax(vec):
+    ila tol(vec) == 0:
+        rd -1
+    best_i = 0
+    best_v = vec[0]
+    kol i f hata(tol(vec)):
+        ila vec[i] > best_v:
+            best_v = vec[i]
+            best_i = i
+    rd best_i
+
+# 2. Linear Regression
+klas LinearRegression:
+    dir init(ana):
+        ana.slope = 0
+        ana.bias = 0
+
+    dir ta3allom(ana, X, y, lr, epochs):
+        n = tol(X)
+        ila n == 0:
+            rd walo
+        kol ep f hata(epochs):
+            dw = 0
+            db = 0
+            kol i f hata(n):
+                pred = ana.slope * X[i] + ana.bias
+                err = pred - y[i]
+                dw += err * X[i]
+                db += err
+            ana.slope -= lr * (2 * dw / n)
+            ana.bias -= lr * (2 * db / n)
+        rd {"slope": ana.slope, "bias": ana.bias}
+
+    dir tawaqoa(ana, x):
+        rd ana.slope * x + ana.bias
+
+# 3. K-Nearest Neighbors (KNN)
+klas KNN:
+    dir init(ana):
+        ana.X = []
+        ana.y = []
+
+    dir tadrib(ana, X, y):
+        ana.X = X
+        ana.y = y
+
+    dir _dist(ana, a, b):
+        s = 0
+        kol i f hata(tol(a)):
+            d = a[i] - b[i]
+            s += d * d
+        rd jadr(s)
+
+    dir tasnif(ana, point, k):
+        dists = []
+        kol i f hata(tol(ana.X)):
+            zid(dists, {"d": ana._dist(ana.X[i], point), "label": ana.y[i]})
+        n = tol(dists)
+        kol i f hata(k):
+            min_idx = i
+            j = i + 1
+            madam j < n:
+                ila dists[j]["d"] < dists[min_idx]["d"]:
+                    min_idx = j
+                j += 1
+            tmp = dists[i]
+            dists[i] = dists[min_idx]
+            dists[min_idx] = tmp
+        counts = {}
+        kol i f hata(k):
+            lbl = nas(dists[i]["label"])
+            ila kayn(counts, lbl):
+                counts[lbl] = counts[lbl] + 1
+            wla:
+                counts[lbl] = 1
+        best_lbl = ""
+        best_cnt = -1
+        kol lbl f counts:
+            ila counts[lbl] > best_cnt:
+                best_cnt = counts[lbl]
+                best_lbl = lbl
+        rd best_lbl
+
+# 4. K-Means Unsupervised Clustering
+klas KMeans:
+    dir init(ana, k):
+        ana.k = k
+        ana.centroids = []
+
+    dir _dist2(ana, a, b):
+        s = 0
+        kol i f hata(tol(a)):
+            d = a[i] - b[i]
+            s += d * d
+        rd s
+
+    dir tadrib(ana, X, epochs):
+        n = tol(X)
+        ila n == 0:
+            rd []
+        dim = tol(X[0])
+        ana.centroids = []
+        kol c f hata(ana.k):
+            idx = c % n
+            cp = []
+            kol d f hata(dim):
+                zid(cp, X[idx][d])
+            zid(ana.centroids, cp)
+        kol ep f hata(epochs):
+            clusters = []
+            kol c f hata(ana.k):
+                zid(clusters, [])
+            kol i f hata(n):
+                best_c = ana.tasnif(X[i])
+                zid(clusters[best_c], X[i])
+            kol c f hata(ana.k):
+                cnt = tol(clusters[c])
+                ila cnt > 0:
+                    kol d f hata(dim):
+                        tot = 0
+                        kol pt f clusters[c]:
+                            tot += pt[d]
+                        ana.centroids[c][d] = tot / cnt
+        rd ana.centroids
+
+    dir tasnif(ana, point):
+        best_c = 0
+        best_d = ana._dist2(point, ana.centroids[0])
+        c = 1
+        madam c < ana.k:
+            d = ana._dist2(point, ana.centroids[c])
+            ila d < best_d:
+                best_d = d
+                best_c = c
+            c += 1
+        rd best_c
+
+# 5. Deep Learning: Multi-Layer Perceptron (NeuralNet) with Backpropagation
+klas NeuralNet:
+    dir init(ana, layers, lr):
+        ana.layers = layers
+        ana.lr = lr
+        ana.weights = []
+        ana.biases = []
+        l = 0
+        madam l < tol(layers) - 1:
+            in_dim = layers[l]
+            out_dim = layers[l + 1]
+            mat = []
+            b_vec = []
+            kol j f hata(out_dim):
+                row = []
+                kol i f hata(in_dim):
+                    zid(row, achwa2i(-1000, 1000) / 1000.0)
+                zid(mat, row)
+                zid(b_vec, achwa2i(-500, 500) / 1000.0)
+            zid(ana.weights, mat)
+            zid(ana.biases, b_vec)
+            l += 1
+
+    dir _forward_all(ana, x):
+        acts = [x]
+        cur = x
+        num_l = tol(ana.weights)
+        kol l f hata(num_l):
+            mat = ana.weights[l]
+            b_vec = ana.biases[l]
+            out_dim = tol(mat)
+            nxt = []
+            kol j f hata(out_dim):
+                row = mat[j]
+                z = b_vec[j]
+                kol i f hata(tol(cur)):
+                    z += row[i] * cur[i]
+                zid(nxt, ai_sigmoid(z))
+            zid(acts, nxt)
+            cur = nxt
+        rd acts
+
+    dir tawaqoa(ana, x):
+        acts = ana._forward_all(x)
+        rd acts[tol(acts) - 1]
+
+    dir ta3allom(ana, X, y, epochs):
+        n = tol(X)
+        num_l = tol(ana.weights)
+        last_loss = 0
+        kol ep f hata(epochs):
+            tot_loss = 0
+            kol s f hata(n):
+                acts = ana._forward_all(X[s])
+                out = acts[num_l]
+                target = y[s]
+                ila naw(target) != "lista":
+                    target = [target]
+                deltas = []
+                kol l f hata(num_l):
+                    zid(deltas, [])
+                out_delta = []
+                kol j f hata(tol(out)):
+                    err = out[j] - target[j]
+                    tot_loss += err * err
+                    zid(out_delta, err * out[j] * (1.0 - out[j]))
+                deltas[num_l - 1] = out_delta
+                l = num_l - 2
+                madam l >= 0:
+                    cur_a = acts[l + 1]
+                    nxt_mat = ana.weights[l + 1]
+                    nxt_delta = deltas[l + 1]
+                    hid_delta = []
+                    kol i f hata(tol(cur_a)):
+                        grad = 0
+                        kol j f hata(tol(nxt_delta)):
+                            grad += nxt_mat[j][i] * nxt_delta[j]
+                        zid(hid_delta, grad * cur_a[i] * (1.0 - cur_a[i]))
+                    deltas[l] = hid_delta
+                    l -= 1
+                kol l f hata(num_l):
+                    prev_a = acts[l]
+                    d_vec = deltas[l]
+                    kol j f hata(tol(d_vec)):
+                        dj = d_vec[j]
+                        ana.biases[l][j] = ana.biases[l][j] - ana.lr * dj
+                        kol i f hata(tol(prev_a)):
+                            ana.weights[l][j][i] = ana.weights[l][j][i] - ana.lr * dj * prev_a[i]
+            last_loss = tot_loss / n
+        rd last_loss
+
+    dir save(ana, path):
+        data = {
+            "layers": ana.layers,
+            "lr": ana.lr,
+            "weights": ana.weights,
+            "biases": ana.biases
+        }
+        ktb_milaf(path, json_l_nas(data))
+        rd sah
+
+    dir load(ana, path):
+        raw = qra_milaf(path)
+        data = nas_l_json(raw)
+        ana.layers = data["layers"]
+        ana.lr = data["lr"]
+        ana.weights = data["weights"]
+        ana.biases = data["biases"]
+        rd sah
+
+# 6. NLP: Naive Bayes Text Classifier (Laplace Smoothing + C++ ai_log)
+dir _ai_tokenize(text):
+    low = sghir_harf(text)
+    parts = qsam(low, " ")
+    tokens = []
+    kol p f parts:
+        clean = ""
+        kol idx f hata(tol(p)):
+            ch = p[idx]
+            ila ch != "." w ch != "," w ch != "!" w ch != "?" w ch != ":" w ch != ";":
+                clean += ch
+        ila tol(clean) > 0:
+            zid(tokens, clean)
+    rd tokens
+
+klas NaiveBayes:
+    dir init(ana):
+        ana.class_counts = {}
+        ana.word_counts = {}
+        ana.total_words = {}
+        ana.vocab = {}
+        ana.total_docs = 0
+
+    dir tadrib(ana, texts, labels):
+        kol i f hata(tol(texts)):
+            lbl = nas(labels[i])
+            ana.total_docs += 1
+            ila kayn(ana.class_counts, lbl):
+                ana.class_counts[lbl] = ana.class_counts[lbl] + 1
+            wla:
+                ana.class_counts[lbl] = 1
+                ana.word_counts[lbl] = {}
+                ana.total_words[lbl] = 0
+            toks = _ai_tokenize(texts[i])
+            kol tk f toks:
+                ana.vocab[tk] = 1
+                ana.total_words[lbl] = ana.total_words[lbl] + 1
+                wc = ana.word_counts[lbl]
+                ila kayn(wc, tk):
+                    wc[tk] = wc[tk] + 1
+                wla:
+                    wc[tk] = 1
+
+    dir tasnif(ana, text):
+        toks = _ai_tokenize(text)
+        v_size = tol(ana.vocab)
+        best_lbl = ""
+        best_score = -9999999.0
+        kol lbl f ana.class_counts:
+            score = ai_log(ana.class_counts[lbl] / ana.total_docs)
+            denom = ana.total_words[lbl] + v_size
+            wc = ana.word_counts[lbl]
+            kol tk f toks:
+                cnt = 0
+                ila kayn(wc, tk):
+                    cnt = wc[tk]
+                score += ai_log((cnt + 1.0) / denom)
+            ila score > best_score:
+                best_score = score
+                best_lbl = lbl
+        rd best_lbl
+
+# 7. Local Vector Search / MiniRAG
+klas MiniRAG:
+    dir init(ana):
+        ana.docs = []
+
+    dir zid_doc(ana, text):
+        toks = _ai_tokenize(text)
+        tf = {}
+        kol tk f toks:
+            ila kayn(tf, tk):
+                tf[tk] = tf[tk] + 1
+            wla:
+                tf[tk] = 1
+        zid(ana.docs, {"text": text, "tf": tf})
+
+    dir bahth(ana, query, top_k):
+        q_toks = _ai_tokenize(query)
+        q_tf = {}
+        kol tk f q_toks:
+            ila kayn(q_tf, tk):
+                q_tf[tk] = q_tf[tk] + 1
+            wla:
+                q_tf[tk] = 1
+        scores = []
+        kol doc f ana.docs:
+            d_tf = doc["tf"]
+            dp = 0
+            n_q = 0
+            n_d = 0
+            kol tk f q_tf:
+                qv = q_tf[tk]
+                n_q += qv * qv
+                ila kayn(d_tf, tk):
+                    dp += qv * d_tf[tk]
+            kol tk f d_tf:
+                dv = d_tf[tk]
+                n_d += dv * dv
+            sim = 0
+            ila n_q > 0 w n_d > 0:
+                sim = dp / (jadr(n_q) * jadr(n_d))
+            zid(scores, {"text": doc["text"], "score": sim})
+        n = tol(scores)
+        k = top_k
+        ila k > n:
+            k = n
+        kol i f hata(k):
+            max_idx = i
+            j = i + 1
+            madam j < n:
+                ila scores[j]["score"] > scores[max_idx]["score"]:
+                    max_idx = j
+                j += 1
+            tmp = scores[i]
+            scores[i] = scores[max_idx]
+            scores[max_idx] = tmp
+        res = []
+        kol i f hata(k):
+            zid(res, scores[i])
+        rd res
+
+# 8. Darija / FR / EN Sentiment Analysis
+dir tahlil_macha3ir(text):
+    low = sghir_harf(text)
+    pos_words = ["wa3er", "zwin", "mzyan", "nadi", "mabrouk", "good", "great", "love", "top", "super", "farhan", "merci", "chokran", "parfait"]
+    neg_words = ["khayb", "machi", "ghalat", "khata", "bad", "hate", "s3ib", "mochkila", "error", "nul", "3iyan", "hazin"]
+    score = 0
+    kol pw f pos_words:
+        ila kayn(low, pw):
+            score += 1
+    kol nw f neg_words:
+        ila kayn(low, nw):
+            score -= 1
+    ila score > 0:
+        rd {"sentiment": "ijabi", "score": score}
+    ila score < 0:
+        rd {"sentiment": "salbi", "score": score}
+    rd {"sentiment": "mohayid", "score": 0}
+
+# 9. LLM / AI Agent Client (Ollama / OpenAI-compatible over HTTPS)
+klas ChatbotAI:
+    dir init(ana, api_url, model):
+        ana.api_url = api_url
+        ana.model = model
+        ana.history = []
+        ana.system_prompt = ""
+
+    dir set_system(ana, sys_prompt):
+        ana.system_prompt = sys_prompt
+
+    dir soal(ana, prompt):
+        payload = json_l_nas({"model": ana.model, "prompt": prompt, "stream": ghalat})
+        res = http_post(ana.api_url, payload, "application/json")
+        rd res
+
+    dir chat(ana, user_msg):
+        msgs = []
+        ila tol(ana.system_prompt) > 0:
+            zid(msgs, {"role": "system", "content": ana.system_prompt})
+        kol m f ana.history:
+            zid(msgs, m)
+        zid(msgs, {"role": "user", "content": user_msg})
+        zid(ana.history, {"role": "user", "content": user_msg})
+        payload = json_l_nas({"model": ana.model, "messages": msgs, "stream": ghalat})
+        res = http_post(ana.api_url, payload, "application/json")
+        zid(ana.history, {"role": "assistant", "content": res})
+        rd res

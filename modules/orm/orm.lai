@@ -1,0 +1,21 @@
+# libs/orm.lai — Django-style ORM foq Sqlaing!
+klas Model:
+    dir init(ana, db, table_name):
+        ana.db = db
+        ana.table = table_name
+        sqlaing_table(db, table_name)
+
+    dir zid(ana, data):
+        rd sqlaing_zid(ana.db, ana.table, data)
+
+    dir kolchi(ana):
+        rd sqlaing_jib(ana.db, ana.table)
+
+    dir qalab(ana, filter):
+        rd sqlaing_jib(ana.db, ana.table, filter)
+
+    dir baddel(ana, id, data):
+        rd sqlaing_baddel(ana.db, ana.table, id, data)
+
+    dir msah(ana, id):
+        rd sqlaing_msah(ana.db, ana.table, id)

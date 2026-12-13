@@ -1,0 +1,54 @@
+# libs/amniyat.lai — Maktabat l-Amn w Tachafer (Hashing, Tokens, XSS Sanitizer)
+
+_ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_!@#$-."
+
+dir _char_code(c):
+    n = tol(_ALPHABET)
+    kol i f hata(n):
+        ila _ALPHABET[i] == c:
+            rd i + 33
+    rd 97
+
+dir hash_kalima(s):
+    h1 = 5381
+    h2 = 2166136261
+    kol i f hata(tol(s)):
+        code = _char_code(s[i])
+        h1 = (h1 * 33 + code + i) % 1000000007
+        h2 = (h2 * 131 + code * (i + 1)) % 998244353
+    hexchars = "0123456789abcdef"
+    out = ""
+    val = h1
+    kol k f hata(8):
+        idx = val % 16
+        out += hexchars[idx]
+        val = (val - idx) / 16
+    val2 = h2
+    kol k f hata(8):
+        idx = val2 % 16
+        out += hexchars[idx]
+        val2 = (val2 - idx) / 16
+    rd "lai$" + out
+
+dir tahaqaq_hash(s, hashed):
+    rd hash_kalima(s) == hashed
+
+dir token_jadid(seed_str, length):
+    chars = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+    base = tol(chars)
+    state = 7919
+    kol i f hata(tol(seed_str)):
+        state = (state * 37 + _char_code(seed_str[i]) * (i + 3)) % 2147483647
+    tok = ""
+    kol i f hata(length):
+        state = (state * 1103515245 + 12345) % 2147483647
+        idx = state % base
+        tok += chars[idx]
+    rd tok
+
+dir naddef_html(s):
+    res = baddel_nas(s, "&", "&amp;")
+    res = baddel_nas(res, "<", "&lt;")
+    res = baddel_nas(res, ">", "&gt;")
+    res = baddel_nas(res, "\"", "&quot;")
+    rd res

@@ -1,0 +1,28 @@
+# libs/valid.lai — Maktabat Tahaqoq mn l-Bayanat (Schema Validator)
+mn nass jib email_sahih
+
+klas Validator:
+    dir init(ana):
+        ana.errors = []
+
+    dir check(ana, data, rules):
+        ana.errors = []
+        kol field f rules:
+            rule_list = qsam(rules[field], "|")
+            has_val = kayn(data, field)
+            val = ""
+            ila has_val:
+                val = nas(data[field])
+            kol r f rule_list:
+                ila r == "required":
+                    ila machi has_val aw tol(val) == 0:
+                        zid(ana.errors, field + " darori t3amro!")
+                awla r == "email":
+                    ila has_val w tol(val) > 0 w machi email_sahih(val):
+                        zid(ana.errors, field + " machi email sahih!")
+                awla kayn(r, "min:"):
+                    parts = qsam(r, ":")
+                    m = raqm(parts[1])
+                    ila tol(val) < m:
+                        zid(ana.errors, field + " khaso ykon fih 3la l-aqal " + nas(m) + " horof!")
+        rd {"ok": tol(ana.errors) == 0, "errors": ana.errors}

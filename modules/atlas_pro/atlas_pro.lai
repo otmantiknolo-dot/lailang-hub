@@ -1,0 +1,286 @@
+# libs/atlas_pro.lai — Itar 3amal Aqwa mn Django (Security + Auto Admin + Auto HTML Pages + CRUD)
+mn orm jib Model
+mn session jib SessionManager
+mn amniyat jib naddef_html, token_jadid
+mn logger jib Logger
+jib cli
+
+klas AtlasPro:
+    dir init(ana, name):
+        ana.name = name
+        ana.routes = []
+        ana.models = {}
+        ana.model_names = []
+        ana.db = walo
+        ana.auth = walo
+        ana.log = Logger("atlas_security.log")
+        ana.admin_pass = "admin123"
+        ana.req_count = 0
+        ana.window_start = waqt()
+        ana.max_req_per_min = 120
+        ana.static_prefix = "/static"
+        ana.static_dir = "static"
+        ana.csrf_secret = token_jadid("atlas_csrf_" + nas(achwa2i(1000, 9999)), 16)
+
+    dir setup(ana, db_path, admin_password):
+        ana.db = sqlaing_ftah(db_path)
+        ana.auth = SessionManager(ana.db)
+        ana.admin_pass = admin_password
+        ana.register("users")
+        ana._mount_admin()
+        rd ana.db
+
+    dir register(ana, table_name):
+        ila ana.db == walo:
+            armi "Khassk t-dir setup() qbel register()!"
+        mdl = Model(ana.db, table_name)
+        ana.models[table_name] = mdl
+        ila machi kayn(ana.model_names, table_name):
+            zid(ana.model_names, table_name)
+        rd mdl
+
+    dir get(ana, pattern, fn):
+        zid(ana.routes, {"method": "GET", "pattern": pattern, "fn": fn})
+
+    dir post(ana, pattern, fn):
+        zid(ana.routes, {"method": "POST", "pattern": pattern, "fn": fn})
+
+    dir html(ana, body, status):
+        rd {"status": status, "type": "text/html; charset=utf-8\r\nX-Frame-Options: DENY\r\nX-Content-Type-Options: nosniff\r\nX-XSS-Protection: 1; mode=block", "body": body}
+
+    dir json(ana, data, status):
+        rd {"status": status, "type": "application/json; charset=utf-8\r\nX-Content-Type-Options: nosniff", "body": json_l_nas(data)}
+
+    dir redirect(ana, url, cookie_val):
+        ila cookie_val != "":
+            rd {"status": 302, "redirect": url, "cookie": cookie_val, "type": "text/plain", "body": ""}
+        rd {"status": 302, "redirect": url, "type": "text/plain", "body": ""}
+
+    dir page(ana, url_path, html_file):
+        dir _render_page(req):
+            raw = qra_milaf(html_file)
+            ctx = {"app_name": ana.name, "csrf": ana.csrf_secret, "year": tarikh("%Y")}
+            u = ana.auth.jib_user(req)
+            ila u != walo:
+                ctx["user"] = naddef_html(u["smiya"])
+            wla:
+                ctx["user"] = "Guest"
+            rd ana.html(qalab(raw, ctx), 200)
+        ana.get(url_path, _render_page)
+
+    dir auto_pages(ana, folder_path):
+        ila machi kayn_milaf(folder_path):
+            rd 0
+        files = list_milafat(folder_path)
+        count = 0
+        kol fname f files:
+            ila kayn(fname, ".html"):
+                route_name = "/" + baddel_nas(fname, ".html", "")
+                ila fname == "index.html":
+                    route_name = "/"
+                ana.page(route_name, folder_path + "/" + fname)
+                count += 1
+        rd count
+
+    dir crud(ana, table_name):
+        mdl = ana.register(table_name)
+        base = "/api/" + table_name
+
+        dir _list(req):
+            rd ana.json({"ok": sah, "data": mdl.kolchi()}, 200)
+
+        dir _one(req):
+            tid = raqm(req["params"]["id"])
+            res = mdl.qalab({"id": tid})
+            ila tol(res) == 0:
+                rd ana.json({"ok": ghalat, "error": "Ma lqinach"}, 404)
+            rd ana.json({"ok": sah, "data": res[0]}, 200)
+
+        dir _create(req):
+            data = {}
+            ila kayn(req, "body") w tol(req["body"]) > 0:
+                jareb:
+                    data = nas_l_json(req["body"])
+                khata err:
+                    ila kayn(req, "form"):
+                        data = req["form"]
+            awla kayn(req, "query"):
+                data = req["query"]
+            created = mdl.zid(data)
+            rd ana.json({"ok": sah, "created": created}, 201)
+
+        dir _delete(req):
+            tid = raqm(req["params"]["id"])
+            rd ana.json({"ok": mdl.msah(tid)}, 200)
+
+        ana.get(base, _list)
+        ana.get(base + "/:id", _one)
+        ana.post(base, _create)
+        zid(ana.routes, {"method": "DELETE", "pattern": base + "/:id", "fn": _delete})
+        rd mdl
+
+    dir _is_admin(ana, req):
+        cookies = req["cookies"]
+        ila kayn(cookies, "atlas_admin"):
+            ila cookies["atlas_admin"] == ana.csrf_secret:
+                rd sah
+        rd ghalat
+
+    dir _admin_layout(ana, title, body_html):
+        nav = ""
+        kol m f ana.model_names:
+            nav += "<a href='/admin/table/" + m + "' style='display:block;padding:10px 14px;color:#cbd5e1;text-decoration:none;border-radius:8px;margin-bottom:4px;background:#1e293b;'>" + naddef_html(m) + "</a>"
+        rd "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>" + title + " - AtlasPro Admin</title><style>body{margin:0;font-family:system-ui,sans-serif;background:#0f172a;color:#f8fafc;display:flex;min-height:100vh;}aside{width:240px;background:#020617;padding:24px;border-right:1px solid #1e293b;}main{flex:1;padding:32px;}table{width:100%;border-collapse:collapse;background:#1e293b;border-radius:10px;overflow:hidden;}th,td{padding:12px 14px;border-bottom:1px solid #334155;text-align:left;}th{background:#0f172a;color:#38bdf8;}.btn{display:inline-block;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:bold;border:none;cursor:pointer;}.btn-primary{background:#0284c7;color:#fff;}.btn-danger{background:#dc2626;color:#fff;font-size:12px;}.card{background:#1e293b;padding:20px;border-radius:12px;border:1px solid #334155;margin-bottom:20px;}input{padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;margin-right:8px;}</style></head><body><aside><h2 style='color:#38bdf8;margin-top:0;'>AtlasPro</h2><a href='/admin' style='display:block;padding:10px 14px;color:#38bdf8;text-decoration:none;font-weight:bold;margin-bottom:12px;'>Dashboard</a><div style='font-size:12px;color:#64748b;margin:10px 0;'>TABLES</div>" + nav + "<div style='margin-top:24px;'><a href='/admin/logs' style='color:#fbbf24;text-decoration:none;display:block;margin-bottom:10px;'>Security Logs</a><a href='/admin/logout' style='color:#f87171;text-decoration:none;'>Logout</a></div></aside><main>" + body_html + "</main></body></html>"
+
+    dir _mount_admin(ana):
+        dir admin_login_get(req):
+            h = "<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Admin Login</title><style>body{background:#0f172a;color:#f8fafc;font-family:system-ui;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;}.box{background:#1e293b;padding:36px;border-radius:16px;width:340px;border:1px solid #334155;}input{width:100%;box-sizing:border-box;padding:12px;margin:12px 0;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fff;}button{width:100%;padding:12px;background:#0284c7;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;}</style></head><body><div class='box'><h2 style='color:#38bdf8;margin-top:0;'>AtlasPro Admin</h2><form method='POST' action='/admin/login'><input type='password' name='password' placeholder='Admin Password' required><button type='submit'>Dukhul</button></form></div></body></html>"
+            rd ana.html(h, 200)
+
+        dir admin_login_post(req):
+            pw = ""
+            ila kayn(req, "form") w kayn(req["form"], "password"):
+                pw = req["form"]["password"]
+            awla kayn(req, "query") w kayn(req["query"], "password"):
+                pw = req["query"]["password"]
+            ila pw == ana.admin_pass:
+                ana.log.info("Admin login successful")
+                rd ana.redirect("/admin", "atlas_admin=" + ana.csrf_secret + "; Path=/; HttpOnly")
+            ana.log.warn("Failed admin login attempt")
+            rd ana.html("<h2 style='color:red;font-family:sans-serif;'>Password ghalat!</h2><a href='/admin/login'>Rja3</a>", 401)
+
+        dir admin_home(req):
+            ila machi ana._is_admin(req):
+                rd ana.redirect("/admin/login", "")
+            cards = "<div style='display:grid;grid-template-columns:repeat(3,1fr);gap:16px;'>"
+            kol m f ana.model_names:
+                cnt = tol(ana.models[m].kolchi())
+                cards += "<div class='card'><div style='color:#94a3b8;font-size:13px;'>" + naddef_html(m) + "</div><div style='font-size:28px;font-weight:bold;color:#38bdf8;margin:6px 0;'>" + nas(cnt) + "</div><a class='btn btn-primary' href='/admin/table/" + m + "'>Idara &rarr;</a></div>"
+            cards += "</div>"
+            rd ana.html(ana._admin_layout("Dashboard", "<h1>Marhba f AtlasPro Admin</h1>" + cards), 200)
+
+        dir admin_table(req):
+            ila machi ana._is_admin(req):
+                rd ana.redirect("/admin/login", "")
+            tname = req["params"]["name"]
+            ila machi kayn(ana.models, tname):
+                rd ana.html(ana._admin_layout("Not Found", "<h2>Table ma kaynch</h2>"), 404)
+            rows = ana.models[tname].kolchi()
+            t_html = "<h1>Table: " + naddef_html(tname) + "</h1>"
+            t_html += "<div class='card'><form method='POST' action='/admin/add/" + tname + "'><input name='title' placeholder='title / smiya' required><input name='value' placeholder='value / info'><button class='btn btn-primary' type='submit'>+ Zid Record</button></form></div>"
+            t_html += "<table><thead><tr><th>ID</th><th>Data (JSON)</th><th>Action</th></tr></thead><tbody>"
+            kol r f rows:
+                rid = nas(r["id"])
+                t_html += "<tr><td>" + rid + "</td><td><code>" + naddef_html(json_l_nas(r)) + "</code></td><td><a class='btn btn-danger' href='/admin/delete/" + tname + "/" + rid + "'>Msah</a></td></tr>"
+            t_html += "</tbody></table>"
+            rd ana.html(ana._admin_layout(tname, t_html), 200)
+
+        dir admin_add(req):
+            ila machi ana._is_admin(req):
+                rd ana.redirect("/admin/login", "")
+            tname = req["params"]["name"]
+            ila kayn(ana.models, tname):
+                data = {}
+                ila kayn(req, "form"):
+                    kol k f req["form"]:
+                        data[k] = req["form"][k]
+                ana.models[tname].zid(data)
+                ana.log.info("Admin added record to " + tname)
+            rd ana.redirect("/admin/table/" + tname, "")
+
+        dir admin_delete(req):
+            ila machi ana._is_admin(req):
+                rd ana.redirect("/admin/login", "")
+            tname = req["params"]["name"]
+            rid = raqm(req["params"]["id"])
+            ila kayn(ana.models, tname):
+                ana.models[tname].msah(rid)
+                ana.log.warn("Admin deleted id=" + nas(rid) + " from " + tname)
+            rd ana.redirect("/admin/table/" + tname, "")
+
+        dir admin_logs(req):
+            ila machi ana._is_admin(req):
+                rd ana.redirect("/admin/login", "")
+            logs = ""
+            ila kayn_milaf("atlas_security.log"):
+                logs = naddef_html(qra_milaf("atlas_security.log"))
+            rd ana.html(ana._admin_layout("Security Logs", "<h1>Security Audit Logs</h1><pre style='background:#020617;padding:16px;border-radius:10px;color:#34d399;overflow:auto;'>" + logs + "</pre>"), 200)
+
+        dir admin_logout(req):
+            rd ana.redirect("/admin/login", "atlas_admin=deleted; Path=/")
+
+        ana.get("/admin/login", admin_login_get)
+        ana.post("/admin/login", admin_login_post)
+        ana.get("/admin", admin_home)
+        ana.get("/admin/table/:name", admin_table)
+        ana.post("/admin/add/:name", admin_add)
+        ana.get("/admin/delete/:name/:id", admin_delete)
+        ana.get("/admin/logs", admin_logs)
+        ana.get("/admin/logout", admin_logout)
+
+    dir _match_route(ana, pattern, path):
+        ila pattern == path:
+            rd {"matched": sah, "params": {}}
+        p_parts = qsam(pattern, "/")
+        u_parts = qsam(path, "/")
+        ila tol(p_parts) != tol(u_parts):
+            rd {"matched": ghalat, "params": {}}
+        params = {}
+        kol i f hata(tol(p_parts)):
+            pp = p_parts[i]
+            up = u_parts[i]
+            ila tol(pp) > 0 w pp[0] == ":":
+                key = ""
+                k = 1
+                madam k < tol(pp):
+                    key += pp[k]
+                    k += 1
+                params[key] = up
+            awla pp != up:
+                rd {"matched": ghalat, "params": {}}
+        rd {"matched": sah, "params": params}
+
+    dir handle(ana, req):
+        now = waqt()
+        ila (now - ana.window_start) > 60:
+            ana.window_start = now
+            ana.req_count = 0
+        ana.req_count += 1
+        ila ana.req_count > ana.max_req_per_min:
+            ana.log.warn("Rate limit triggered!")
+            rd ana.html("<h1>429 - Too Many Requests</h1>", 429)
+
+        req["params"] = {}
+        path = req["path"]
+        method = "GET"
+        ila kayn(req, "method"):
+            method = req["method"]
+
+        ila kayn(path, ana.static_prefix):
+            rel = baddel_nas(path, ana.static_prefix, "")
+            ila machi kayn(rel, ".."):
+                fpath = ana.static_dir + rel
+                ila kayn_milaf(fpath):
+                    rd {"status": 200, "type": "text/css; charset=utf-8", "body": qra_milaf(fpath)}
+
+        kol r f ana.routes:
+            ila r["method"] == method:
+                m = ana._match_route(r["pattern"], path)
+                ila m["matched"]:
+                    req["params"] = m["params"]
+                    jareb:
+                        fn = r["fn"]
+                        rd fn(req)
+                    khata err:
+                        ana.log.error("500 on " + path + ": " + nas(err))
+                        rd ana.html("<h1>500 - Server Error</h1><p>" + naddef_html(nas(err)) + "</p>", 500)
+
+        rd ana.html("<h1>404 - Page Not Found</h1>", 404)
+
+    dir start(ana, port):
+        cli.onwan("ATLASPRO SECURE SERVER - " + ana.name)
+        ktb(cli.khdar("  Site:  http://127.0.0.1:" + nas(port)))
+        ktb(cli.zraq("  Admin: http://127.0.0.1:" + nas(port) + "/admin  (pass: " + ana.admin_pass + ")"))
+        dir _dispatch(req):
+            rd ana.handle(req)
+        http_server(port, _dispatch)

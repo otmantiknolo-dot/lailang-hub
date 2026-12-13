@@ -1,0 +1,91 @@
+{
+  "version": "8.0.0",
+  "hub": "https://github.com/otmantiknolo-dot/lailang-hub.git",
+  "modules": {
+    "ai": {
+      "file": "modules/ai/ai.lai",
+      "size_bytes": 13140,
+      "version": "8.0.0"
+    },
+    "amniyat": {
+      "file": "modules/amniyat/amniyat.lai",
+      "size_bytes": 1488,
+      "version": "8.0.0"
+    },
+    "arduino": {
+      "file": "modules/arduino/arduino.lai",
+      "size_bytes": 1463,
+      "version": "8.0.0"
+    },
+    "atlas": {
+      "file": "modules/atlas/atlas.lai",
+      "size_bytes": 6371,
+      "version": "8.0.0"
+    },
+    "atlas_pro": {
+      "file": "modules/atlas_pro/atlas_pro.lai",
+      "size_bytes": 14358,
+      "version": "8.0.0"
+    },
+    "bot": {
+      "file": "modules/bot/bot.lai",
+      "size_bytes": 633,
+      "version": "8.0.0"
+    },
+    "cli": {
+      "file": "modules/cli/cli.lai",
+      "size_bytes": 1791,
+      "version": "8.0.0"
+    },
+    "crypto_net": {
+      "file": "modules/crypto_net/crypto_net.lai",
+      "size_bytes": 1173,
+      "version": "8.0.0"
+    },
+    "csv": {
+      "file": "modules/csv/csv.lai",
+      "size_bytes": 951,
+      "version": "8.0.0"
+    },
+    "hisab": {
+      "file": "modules/hisab/hisab.lai",
+      "size_bytes": 1093,
+      "version": "8.0.0"
+    },
+    "lista_tools": {
+      "file": "modules/lista_tools/lista_tools.lai",
+      "size_bytes": 1099,
+      "version": "8.0.0"
+    },
+    "logger": {
+      "file": "modules/logger/logger.lai",
+      "size_bytes": 681,
+      "version": "8.0.0"
+    },
+    "nass": {
+      "file": "modules/nass/nass.lai",
+      "size_bytes": 1481,
+      "version": "8.0.0"
+    },
+    "orm": {
+      "file": "modules/orm/orm.lai",
+      "size_bytes": 559,
+      "version": "8.0.0"
+    },
+    "session": {
+      "file": "modules/session/session.lai",
+      "size_bytes": 1782,
+      "version": "8.0.0"
+    },
+    "valid": {
+      "file": "modules/valid/valid.lai",
+      "size_bytes": 1100,
+      "version": "8.0.0"
+    },
+    "web": {
+      "file": "modules/web/web.lai",
+      "size_bytes": 758,
+      "version": "8.0.0"
+    }
+  }
+}

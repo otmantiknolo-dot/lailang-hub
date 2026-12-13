@@ -1,0 +1,60 @@
+# libs/hisab.lai — Maktabat l-Hisab l-Motawira (Math & Primes)
+
+PI = 3.141592653589793
+
+dir qima_motlaqa(x):
+    ila x < 0:
+        rd -x
+    rd x
+
+dir os_raqm(base, exp):
+    natija = 1
+    kol i f hata(exp):
+        natija = natija * base
+    rd natija
+
+dir mo3adal(lista):
+    ila tol(lista) == 0:
+        rd 0
+    rd jma(lista) / tol(lista)
+
+dir jadr(x):
+    ila x < 0:
+        armi "Ma ymknch thseb jadr dyal raqm salib!"
+    ila x == 0:
+        rd 0
+    g = x / 2
+    ila g == 0:
+        g = 1
+    kol i f hata(25):
+        g = (g + x / g) / 2
+    rd g
+
+dir factorial(n):
+    ila n < 0:
+        armi "Factorial ma kaynch l raqm salib!"
+    res = 1
+    kol i f hata(1, n + 1, 1):
+        res *= i
+    rd res
+
+dir awalli(n):
+    ila n < 2:
+        rd ghalat
+    ila n == 2:
+        rd sah
+    ila n % 2 == 0:
+        rd ghalat
+    d = 3
+    madam d * d <= n:
+        ila n % d == 0:
+            rd ghalat
+        d += 2
+    rd sah
+
+dir taqrib(x):
+    ila x >= 0:
+        parts = qsam(nas(x + 0.5), ".")
+        rd raqm(parts[0])
+    parts = qsam(nas(x - 0.5), ".")
+    rd raqm(parts[0])

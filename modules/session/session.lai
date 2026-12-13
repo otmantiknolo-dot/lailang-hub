@@ -1,0 +1,52 @@
+# libs/session.lai — Idarat l-Hisabat w Sessions (Auth + Cookies + Sqlaing)
+mn orm jib Model
+mn amniyat jib hash_kalima, tahaqaq_hash, token_jadid
+
+klas SessionManager:
+    dir init(ana, db):
+        ana.users = Model(db, "users")
+        ana.sessions = Model(db, "sessions")
+        ana._counter = 1
+
+    dir sajel_user(ana, email, smiya, mot_de_passe):
+        existing = ana.users.qalab({"email": email})
+        ila tol(existing) > 0:
+            rd {"ok": ghalat, "msg": "Had l-email deja msajjel!"}
+        hashed = hash_kalima(mot_de_passe)
+        u = ana.users.zid({"email": email, "smiya": smiya, "pass": hashed, "role": "Member"})
+        rd {"ok": sah, "user": u}
+
+    dir dukhul(ana, email, mot_de_passe):
+        res = ana.users.qalab({"email": email})
+        ila tol(res) == 0:
+            rd walo
+        user = res[0]
+        ila machi tahaqaq_hash(mot_de_passe, user["pass"]):
+            rd walo
+        ana._counter += 1
+        tok = token_jadid(email + nas(ana._counter), 24)
+        ana.sessions.zid({"token": tok, "user_id": nas(user["id"]), "email": email})
+        rd tok
+
+    dir jib_user(ana, req):
+        cookies = req["cookies"]
+        ila machi kayn(cookies, "session"):
+            rd walo
+        tok = cookies["session"]
+        sess = ana.sessions.qalab({"token": tok})
+        ila tol(sess) == 0:
+            rd walo
+        email = sess[0]["email"]
+        users = ana.users.qalab({"email": email})
+        ila tol(users) == 0:
+            rd walo
+        rd users[0]
+
+    dir khroj(ana, req):
+        cookies = req["cookies"]
+        ila kayn(cookies, "session"):
+            tok = cookies["session"]
+            sess = ana.sessions.qalab({"token": tok})
+            kol s f sess:
+                ana.sessions.msah(s["id"])
+        rd sah
