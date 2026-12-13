@@ -3,88 +3,111 @@
   "hub": "https://github.com/otmantiknolo-dot/lailang-hub.git",
   "modules": {
     "ai": {
-      "file": "modules/ai/ai.lai",
-      "size_bytes": 13140,
+      "file": "modules/ai/ai.laic",
+      "size_bytes": 13156,
+      "format": "laic8-encrypted",
       "version": "8.0.0"
     },
     "amniyat": {
-      "file": "modules/amniyat/amniyat.lai",
-      "size_bytes": 1488,
+      "file": "modules/amniyat/amniyat.laic",
+      "size_bytes": 1504,
+      "format": "laic8-encrypted",
       "version": "8.0.0"
     },
     "arduino": {
-      "file": "modules/arduino/arduino.lai",
-      "size_bytes": 1463,
+      "file": "modules/arduino/arduino.laic",
+      "size_bytes": 1479,
+      "format": "laic8-encrypted",
       "version": "8.0.0"
     },
     "atlas": {
-      "file": "modules/atlas/atlas.lai",
-      "size_bytes": 6371,
+      "file": "modules/atlas/atlas.laic",
+      "size_bytes": 6387,
+      "format": "laic8-encrypted",
       "version": "8.0.0"
     },
     "atlas_pro": {
-      "file": "modules/atlas_pro/atlas_pro.lai",
-      "size_bytes": 14358,
+      "file": "modules/atlas_pro/atlas_pro.laic",
+      "size_bytes": 14374,
+      "format": "laic8-encrypted",
       "version": "8.0.0"
     },
     "bot": {
-      "file": "modules/bot/bot.lai",
-      "size_bytes": 633,
+      "file": "modules/bot/bot.laic",
+      "size_bytes": 649,
+      "format": "laic8-encrypted",
       "version": "8.0.0"
     },
     "cli": {
-      "file": "modules/cli/cli.lai",
-      "size_bytes": 1791,
+      "file": "modules/cli/cli.laic",
+      "size_bytes": 1807,
+      "format": "laic8-encrypted",
       "version": "8.0.0"
     },
     "crypto_net": {
-      "file": "modules/crypto_net/crypto_net.lai",
-      "size_bytes": 1173,
+      "file": "modules/crypto_net/crypto_net.laic",
+      "size_bytes": 1189,
+      "format": "laic8-encrypted",
       "version": "8.0.0"
     },
     "csv": {
-      "file": "modules/csv/csv.lai",
-      "size_bytes": 951,
+      "file": "modules/csv/csv.laic",
+      "size_bytes": 967,
+      "format": "laic8-encrypted",
+      "version": "8.0.0"
+    },
+    "darija_utils": {
+      "file": "modules/darija_utils/darija_utils.laic",
+      "size_bytes": 104,
+      "format": "laic8-encrypted",
       "version": "8.0.0"
     },
     "hisab": {
-      "file": "modules/hisab/hisab.lai",
-      "size_bytes": 1093,
+      "file": "modules/hisab/hisab.laic",
+      "size_bytes": 1109,
+      "format": "laic8-encrypted",
       "version": "8.0.0"
     },
     "lista_tools": {
-      "file": "modules/lista_tools/lista_tools.lai",
-      "size_bytes": 1099,
+      "file": "modules/lista_tools/lista_tools.laic",
+      "size_bytes": 1115,
+      "format": "laic8-encrypted",
       "version": "8.0.0"
     },
     "logger": {
-      "file": "modules/logger/logger.lai",
-      "size_bytes": 681,
+      "file": "modules/logger/logger.laic",
+      "size_bytes": 697,
+      "format": "laic8-encrypted",
       "version": "8.0.0"
     },
     "nass": {
-      "file": "modules/nass/nass.lai",
-      "size_bytes": 1481,
+      "file": "modules/nass/nass.laic",
+      "size_bytes": 1497,
+      "format": "laic8-encrypted",
       "version": "8.0.0"
     },
     "orm": {
-      "file": "modules/orm/orm.lai",
-      "size_bytes": 559,
+      "file": "modules/orm/orm.laic",
+      "size_bytes": 575,
+      "format": "laic8-encrypted",
       "version": "8.0.0"
     },
     "session": {
-      "file": "modules/session/session.lai",
-      "size_bytes": 1782,
+      "file": "modules/session/session.laic",
+      "size_bytes": 1798,
+      "format": "laic8-encrypted",
       "version": "8.0.0"
     },
     "valid": {
-      "file": "modules/valid/valid.lai",
-      "size_bytes": 1100,
+      "file": "modules/valid/valid.laic",
+      "size_bytes": 1116,
+      "format": "laic8-encrypted",
       "version": "8.0.0"
     },
     "web": {
-      "file": "modules/web/web.lai",
-      "size_bytes": 758,
+      "file": "modules/web/web.laic",
+      "size_bytes": 774,
+      "format": "laic8-encrypted",
       "version": "8.0.0"
     }
   }
